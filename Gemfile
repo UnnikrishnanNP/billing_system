@@ -37,9 +37,19 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
+# Email sending
 gem 'sidekiq', '~> 7.0'
+gem 'redis', '~> 5.0'
 
-gem 'listen', '~> 3.1', '>= 3.1.5'
+# For better forms
+gem 'simple_form'
+
+# For search functionality
+gem 'ransack'
+
+# For pagination
+gem 'kaminari'
+
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 # gem "image_processing", "~> 1.2"
@@ -53,11 +63,19 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  gem 'byebug', platforms: [:mri, :mingw, :x64_mingw]
+  gem 'rspec-rails'
+  gem 'factory_bot_rails'
+  gem 'faker'
 end
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+  gem 'listen', '~> 3.3'
+  gem 'spring'
+  gem 'letter_opener'
 end
 
 group :test do

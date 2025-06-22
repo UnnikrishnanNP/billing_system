@@ -1,0 +1,69 @@
+<h1>Customer Purchase History</h1>
+
+<div style="margin-bottom: 2rem;">
+  <%= form_with url: customer_purchases_bills_path, method: :get, local: true, style: "display: flex; gap: 1rem; align-items: end;" do |form| %>
+    <div>
+      <%= form.label :customer_email, "Enter Customer Email:", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
+      <%= form.email_field :customer_email, value: @customer_email, style: "padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; width: 300px;" %>
+    </div>
+    <div>
+      <%= form.submit "Search Purchases", style: "background: #007bff; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;" %>
+    </div>
+  <% end %>
+</div>
+
+<% if @customer_email.present? %>
+  <h2>Purchase History for <%= @customer_email %></h2>
+  
+  <% if @bills&.any? %>
+    <div style="margin-bottom: 2rem;">
+      <p><strong>Total Purchases:</strong> <%= @bills.count %></p>
+      <p><strong>Total Spent:</strong> ₹<%= "%.2f" % @bills.sum(:total_amount) %></p>
+    </div>
+    
+    <% @bills.each do |bill| %>
+      <div style="border: 1px solid #ddd; margin-bottom: 1rem; border-radius: 4px; overflow: hidden;">
+        <div style="background: #f8f9fa; padding: 1rem; border-bottom: 1px solid #ddd;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0;">Bill #<%= bill.id %></h3>
+            <div>
+              <span style="margin-right: 1rem;">₹<%= "%.2f" % bill.total_amount %></span>
+              <span style="color: #6c757d;"><%= bill.created_at.strftime("%B %d, %Y") %></span>
+            </div>
+          </div>
+        </div>
+        
+        <div style="padding: 1rem;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background: #f8f9fa;">
+                <th style="border: 1px solid #ddd; padding: 0.5rem; text-align: left;">Product</th>
+                <th style="border: 1px solid #ddd; padding: 0.5rem; text-align: right;">Quantity</th>
+                <th style="border: 1px solid #ddd; padding: 0.5rem; text-align: right;">Unit Price</th>
+                <th style="border: 1px solid #ddd; padding: 0.5rem; text-align: right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% bill.bill_items.includes(:product).each do |item| %>
+                <tr>
+                  <td style="border: 1px solid #ddd; padding: 0.5rem;"><%= item.product.name %></td>
+                  <td style="border: 1px solid #ddd; padding: 0.5rem; text-align: right;"><%= item.quantity %></td>
+                  <td style="border: 1px solid #ddd; padding: 0.5rem; text-align: right;">₹<%= "%.2f" % item.unit_price %></td>
+                  <td style="border: 1px solid #ddd; padding: 0.5rem; text-align: right;">₹<%= "%.2f" % item.total_price %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+          
+          <div style="margin-top: 1rem; text-align: right;">
+            <%= link_to "View Full Bill", bill, style: "background: #007bff; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <p style="text-align: center; color: #6c757d; font-style: italic; margin: 2rem 0;">
+      No purchases found for this customer.
+    </p>
+  <% end %>
+<% end %>

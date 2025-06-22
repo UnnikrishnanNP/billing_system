@@ -1,0 +1,22 @@
+<h1><%= @product.name %></h1>
+
+<div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+  <p><strong>Product ID:</strong> <%= @product.product_id %></p>
+  <p><strong>Available Stock:</strong> 
+    <span style="color: <%= @product.available_stocks <= 5 ? '#dc3545' : '#28a745' %>;">
+      <%= @product.available_stocks %> units
+    </span>
+  </p>
+  <p><strong>Price per Unit:</strong> ₹<%= "%.2f" % @product.price_per_unit %></p>
+  <p><strong>Tax Percentage:</strong> <%= "%.1f" % @product.tax_percentage %>%</p>
+  <p><strong>Created:</strong> <%= @product.created_at.strftime("%B %d, %Y") %></p>
+  <p><strong>Last Updated:</strong> <%= @product.updated_at.strftime("%B %d, %Y") %></p>
+</div>
+
+<div>
+  <%= link_to "Edit", edit_product_path(@product), style: "background: #28a745; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px; margin-right: 1rem;" %>
+  <%= link_to "Delete", @product, method: :delete, 
+      confirm: "Are you sure?", 
+      style: "background: #dc3545; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px; margin-right: 1rem;" %>
+  <%= link_to "Back to Products", products_path, style: "background: #6c757d; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;" %>
+</div>

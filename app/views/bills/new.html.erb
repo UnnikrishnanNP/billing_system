@@ -1,0 +1,170 @@
+<h1>Create New Bill (Page 1)</h1>
+
+<%= form_with model: @bill, local: true, id: 'bill-form' do |form| %>
+  <% if @bill.errors.any? %>
+    <div style="background: #f8d7da; color: #721c24; padding: 1rem; margin-bottom: 1rem; border-radius: 4px;">
+      <h4><%= pluralize(@bill.errors.count, "error") %> prohibited this bill from being saved:</h4>
+      <ul>
+        <% @bill.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div style="margin-bottom: 1.5rem;">
+    <%= form.label :customer_email, style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
+    <%= form.email_field :customer_email, style: "width: 100%; max-width: 400px; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;" %>
+  </div>
+
+  <h3>Products</h3>
+  <div id="products-section">
+    <div class="product-item" style="border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 4px;">
+      <div style="display: flex; gap: 1rem; align-items: end;">
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Product ID:</label>
+          <input type="text" name="bill[bill_items_attributes][0][product_id]" class="product-id-input" style="padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Quantity:</label>
+          <input type="number" name="bill[bill_items_attributes][0][quantity]" min="1" style="padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+        <div>
+          <button type="button" class="search-product-btn" style="background: #007bff; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">Search</button>
+        </div>
+      </div>
+      <div class="product-details" style="margin-top: 1rem; display: none;">
+        <p><strong>Name:</strong> <span class="product-name"></span></p>
+        <p><strong>Price:</strong> ₹<span class="product-price"></span></p>
+        <p><strong>Stock:</strong> <span class="product-stock"></span></p>
+        <p><strong>Tax:</strong> <span class="product-tax"></span>%</p>
+      </div>
+    </div>
+  </div>
+  
+  <button type="button" id="add-product-btn" style="background: #28a745; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 2rem;">Add New Product</button>
+
+  <hr style="margin: 2rem 0;">
+
+  <h3>Available Denominations in Shop</h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <% Bill::DENOMINATIONS.each do |denomination| %>
+      <div>
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">₹<%= denomination %>:</label>
+        <%= number_field_tag "bill[denomination_#{denomination}]", 0, min: 0, style: "width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div style="margin-bottom: 1.5rem;">
+    <%= form.label :paid_amount, "Customer Paid Amount (₹):", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
+    <%= form.number_field :paid_amount, step: 0.01, min: 0, style: "width: 100%; max-width: 200px; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;" %>
+  </div>
+
+  <div>
+    <%= form.submit "Generate Bill", style: "background: #dc3545; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; font-size: 1.1rem;" %>
+  </div>
+<% end %>
+
+<script>
+let productIndex = 1;
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Add new product functionality
+  document.getElementById('add-product-btn').addEventListener('click', function() {
+    const productsSection = document.getElementById('products-section');
+    const newProductHtml = `
+      <div class="product-item" style="border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 4px;">
+        <div style="display: flex; gap: 1rem; align-items: end;">
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Product ID:</label>
+            <input type="text" name="bill[bill_items_attributes][${productIndex}][product_id_input]" class="product-id-input" style="padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+            <input type="hidden" name="bill[bill_items_attributes][${productIndex}][product_id]" class="product-id-hidden">
+          </div>
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Quantity:</label>
+            <input type="number" name="bill[bill_items_attributes][${productIndex}][quantity]" min="1" style="padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+          </div>
+          <div>
+            <button type="button" class="search-product-btn" style="background: #007bff; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">Search</button>
+          </div>
+          <div>
+            <button type="button" class="remove-product-btn" style="background: #dc3545; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">Remove</button>
+          </div>
+        </div>
+        <div class="product-details" style="margin-top: 1rem; display: none;">
+          <p><strong>Name:</strong> <span class="product-name"></span></p>
+          <p><strong>Price:</strong> ₹<span class="product-price"></span></p>
+          <p><strong>Stock:</strong> <span class="product-stock"></span></p>
+          <p><strong>Tax:</strong> <span class="product-tax"></span>%</p>
+        </div>
+      </div>
+    `;
+    
+    productsSection.insertAdjacentHTML('beforeend', newProductHtml);
+    productIndex++;
+    
+    // Add event listeners for new product
+    attachProductEventListeners();
+  });
+  
+  // Initial event listeners
+  attachProductEventListeners();
+});
+
+function attachProductEventListeners() {
+  // Search product functionality
+  document.querySelectorAll('.search-product-btn').forEach(btn => {
+    btn.removeEventListener('click', searchProduct);
+    btn.addEventListener('click', searchProduct);
+  });
+  
+  // Remove product functionality
+  document.querySelectorAll('.remove-product-btn').forEach(btn => {
+    btn.removeEventListener('click', removeProduct);
+    btn.addEventListener('click', removeProduct);
+  });
+}
+
+function searchProduct(e) {
+  const productItem = e.target.closest('.product-item');
+  const productIdInput = productItem.querySelector('.product-id-input');
+  const productId = productIdInput.value.trim();
+  
+  if (!productId) {
+    alert('Please enter a product ID');
+    return;
+  }
+  
+  fetch(`/products/search?product_id=${encodeURIComponent(productId)}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const product = data.product;
+        const productDetails = productItem.querySelector('.product-details');
+        const productIdHidden = productItem.querySelector('.product-id-hidden');
+        
+        productIdHidden.value = product.id;
+        productItem.querySelector('.product-name').textContent = product.name;
+        productItem.querySelector('.product-price').textContent = product.price_per_unit;
+        productItem.querySelector('.product-stock').textContent = product.available_stocks;
+        productItem.querySelector('.product-tax').textContent = product.tax_percentage;
+        
+        productDetails.style.display = 'block';
+      } else {
+        alert(data.message || 'Product not found');
+        productItem.querySelector('.product-details').style.display = 'none';
+        productItem.querySelector('.product-id-hidden').value = '';
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Error searching for product');
+    });
+}
+
+function removeProduct(e) {
+  const productItem = e.target.closest('.product-item');
+  productItem.remove();
+}
+</script>

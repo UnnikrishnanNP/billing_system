@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Invoice #<%= @bill.id %></title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+      .invoice-header { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+      .invoice-details { margin-bottom: 20px; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+      th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+      th { background: #e9ecef; font-weight: bold; }
+      .text-right { text-align: right; }
+      .total-row { background: #f8f9fa; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <div class="invoice-header">
+      <h1>Invoice #<%= @bill.id %></h1>
+      <p><strong>Date:</strong> <%= @bill.created_at.strftime("%B %d, %Y at %I:%M %p") %></p>
+      <p><strong>Customer:</strong> <%= @bill.customer_email %></p>
+    </div>
+
+    <h2>Items Purchased</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th class="text-right">Unit Price</th>
+          <th class="text-right">Quantity</th>
+          <th class="text-right">Tax %</th>
+          <th class="text-right">Tax Amount</th>
+          <th class="text-right">Total</th>
+        </tr> 
+      </thead>
+      <tbody>
+        <% @bill_items.each do |item| %>
+          <tr>
+            <td><%= item.product.name %> (<%= item.product.product_id %>)</td>
+            <td class="text-right">₹<%= "%.2f" % item.unit_price %></td>
+            <td class="text-right"><%= item.quantity %></td>
+            <td class="text-right"><%= "%.1f" % item.product.tax_percentage %>%</td>
+            <td class="text-right">₹<%= "%.2f" % item.tax_amount %></td>
+            <td class="text-right">₹<%= "%.2f" % item.total_price %></td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="5" class="text-right">Total Amount:</td>
+          <td class="text-right">₹<%= "%.2f" % @bill.total_amount %></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="invoice-details">
+      <h3>Payment Summary</h3>
+      <p><strong>Total Amount:</strong> ₹<%= "%.2f" % @bill.total_amount %></p>
+      <p><strong>Paid Amount:</strong> ₹<%= "%.2f" % @bill.paid_amount %></p>
+      <p><strong>Balance:</strong> ₹<%= "%.2f" % @bill.balance_amount %></p>
+    </div>
+
+    <p style="color: #666; font-size: 14px; margin-top: 30px;">
+      Thank you for your purchase!

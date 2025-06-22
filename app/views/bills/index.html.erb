@@ -1,0 +1,60 @@
+<h1>All Bills</h1>
+
+<div style="margin-bottom: 2rem;">
+  <%= form_with url: bills_path, method: :get, local: true, style: "display: flex; gap: 1rem; align-items: end;" do |form| %>
+    <div>
+      <%= form.label :customer_email, "Filter by Customer Email:", style: "display: block; margin-bottom: 0.5rem; font-weight: bold;" %>
+      <%= form.email_field :customer_email, value: params[:customer_email], style: "padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;" %>
+    </div>
+    <div>
+      <%= form.submit "Filter", style: "background: #007bff; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;" %>
+    </div>
+    <div>
+      <%= link_to "Clear Filter", bills_path, style: "background: #6c757d; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;" %>
+    </div>
+  <% end %>
+</div>
+
+<% if @bills.any? %>
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="background: #e9ecef;">
+        <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: left;">Bill ID</th>
+        <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: left;">Customer Email</th>
+        <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Total Amount</th>
+        <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Paid Amount</th>
+        <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Balance</th>
+        <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: left;">Date</th>
+        <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: center;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @bills.each do |bill| %>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 0.75rem;">#<%= bill.id %></td>
+          <td style="border: 1px solid #ddd; padding: 0.75rem;"><%= bill.customer_email %></td>
+          <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">₹<%= "%.2f" % bill.total_amount %></td>
+          <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">₹<%= "%.2f" % bill.paid_amount %></td>
+          <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right; color: <%= bill.balance_amount >= 0 ? '#28a745' : '#dc3545' %>;">
+            ₹<%= "%.2f" % bill.balance_amount %>
+          </td>
+          <td style="border: 1px solid #ddd; padding: 0.75rem;"><%= bill.created_at.strftime("%m/%d/%Y") %></td>
+          <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: center;">
+            <%= link_to "View", bill, style: "color: #007bff; text-decoration: none; margin-right: 0.5rem;" %>
+            <%= link_to "Delete", bill, method: :delete, 
+                confirm: "Are you sure?", 
+                style: "color: #dc3545; text-decoration: none;" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p style="text-align: center; color: #6c757d; font-style: italic; margin: 2rem 0;">
+    <%= @customer_email.present? ? "No bills found for #{@customer_email}" : "No bills found" %>
+  </p>
+<% end %>
+
+<div style="margin-top: 2rem;">
+  <%= link_to "Create New Bill", new_bill_path, style: "background: #007bff; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;" %>
+</div>

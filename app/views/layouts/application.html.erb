@@ -1,28 +1,38 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Billing System" %></title>
+    <title>Billing System</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    
+    <%= stylesheet_link_tag 'application', 'data-turbo-track': 'reload' %>
+    <%= javascript_include_tag 'application', 'data-turbo-track': 'reload', defer: true %>
 
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <%= yield %>
+    <nav style="background: #f8f9fa; padding: 1rem; margin-bottom: 2rem;">
+      <%= link_to "New Bill", root_path, style: "margin-right: 1rem;" %>
+      <%= link_to "Products", products_path, style: "margin-right: 1rem;" %>
+      <%= link_to "All Bills", bills_path, style: "margin-right: 1rem;" %>
+      <%= link_to "Customer Purchases", customer_purchases_bills_path %>
+    </nav>
+    
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+      <% if notice %>
+        <div style="background: #d4edda; color: #155724; padding: 0.75rem; margin-bottom: 1rem; border-radius: 4px;">
+          <%= notice %>
+        </div>
+      <% end %>
+      
+      <% if alert %>
+        <div style="background: #f8d7da; color: #721c24; padding: 0.75rem; margin-bottom: 1rem; border-radius: 4px;">
+          <%= alert %>
+        </div>
+      <% end %>
+      
+      <%= yield %>
+    </div>
   </body>
 </html>

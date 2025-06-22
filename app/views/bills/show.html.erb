@@ -1,0 +1,110 @@
+<h1>Bill Details (Page 2)</h1>
+
+<div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+  <h2>Invoice #<%= @bill.id %></h2>
+  <p><strong>Customer Email:</strong> <%= @bill.customer_email %></p>
+  <p><strong>Date:</strong> <%= @bill.created_at.strftime("%B %d, %Y at %I:%M %p") %></p>
+</div>
+
+<h3>Items Purchased</h3>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 2rem;">
+  <thead>
+    <tr style="background: #e9ecef;">
+      <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: left;">Product</th>
+      <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Unit Price</th>
+      <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Quantity</th>
+      <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Tax %</th>
+      <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Tax Amount</th>
+      <th style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @bill_items.each do |item| %>
+      <tr>
+        <td style="border: 1px solid #ddd; padding: 0.75rem;"><%= item.product.name %> (<%= item.product.product_id %>)</td>
+        <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">₹<%= "%.2f" % item.unit_price %></td>
+        <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;"><%= item.quantity %></td>
+        <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;"><%= "%.1f" % item.product.tax_percentage %>%</td>
+        <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">₹<%= "%.2f" % item.tax_amount %></td>
+        <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">₹<%= "%.2f" % item.total_price %></td>
+      </tr>
+    <% end %>
+  </tbody>
+  <tfoot>
+    <tr style="background: #e9ecef; font-weight: bold;">
+      <td colspan="5" style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">Total Amount:</td>
+      <td style="border: 1px solid #ddd; padding: 0.75rem; text-align: right;">₹<%= "%.2f" % @bill.total_amount %></td>
+    </tr>
+  </tfoot>
+</table>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+  <div>
+    <h3>Payment Details</h3>
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+      <p><strong>Total Amount:</strong> ₹<%= "%.2f" % @bill.total_amount %></p>
+      <p><strong>Paid Amount:</strong> ₹<%= "%.2f" % @bill.paid_amount %></p>
+      <p><strong>Balance:</strong> 
+        <span style="color: <%= @bill.balance_amount >= 0 ? '#28a745' : '#dc3545' %>;">
+          ₹<%= "%.2f" % @bill.balance_amount %>
+        </span>
+      </p>
+    </div>
+  </div>
+  
+<div>
+  <h3>Denominations Available in Shop</h3>
+  <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+    <% if @bill.denominations_available&.any? %>
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="text-align: left; padding: 0.5rem;">Denomination</th>
+            <th style="text-align: left; padding: 0.5rem;">Count</th>
+            <th style="text-align: left; padding: 0.5rem;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% Bill::DENOMINATIONS.each do |denom| %>
+            <% count = @bill.denominations_available[denom.to_s].to_i %>
+            <% if count > 0 %>
+              <tr>
+                <td style="padding: 0.5rem;">₹<%= denom %></td>
+                <td style="padding: 0.5rem;"><%= count %></td>
+                <td style="padding: 0.5rem;">₹<%= denom * count %></td>
+              </tr>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p>No denominations recorded</p>
+    <% end %>
+  </div>
+</div>
+
+</div>
+
+<% if @bill.balance_amount > 0 %>
+  <div style="margin-top: 2rem;">
+    <h3>Return Denominations for Customer</h3>
+    <div style="background: #d4edda; padding: 1rem; border-radius: 4px; border: 1px solid #c3e6cb;">
+      <% return_denoms = @bill.denominations_return || {} %>
+      <% if return_denoms.any? %>
+        <% return_denoms.each do |denom, count| %>
+          <p><strong>₹<%= denom %>:</strong> <%= count %> <%= count == 1 ? 'note/coin' : 'notes/coins' %></p>
+        <% end %>
+        <p style="margin-top: 1rem; font-weight: bold; color: #155724;">
+          Total Return Amount: ₹<%= return_denoms.sum { |denom, count| denom.to_i * count } %>
+        </p>
+      <% else %>
+        <p style="color: #856404;">Unable to provide exact change with available denominations</p>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<div style="margin-top: 2rem;">
+  <%= link_to "Create New Bill", new_bill_path, style: "background: #007bff; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px; margin-right: 1rem;" %>
+  <%= link_to "View All Bills", bills_path, style: "background: #6c757d; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;" %>
+</div>
