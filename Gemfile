@@ -39,7 +39,7 @@ gem "thruster", require: false
 
 # Email sending
 gem 'sidekiq', '~> 7.0'
-gem 'redis', '~> 5.0'
+gem 'redis', '~> 5.4'
 
 # For better forms
 gem 'simple_form'
